@@ -752,6 +752,25 @@
         packCover.style.backgroundImage = "";
         packCover.textContent = pack.coverText || pack.label;
       }
+      if (pack.coverImage) {
+        packCover.style.backgroundImage = `url('${pack.coverImage}')`;
+        packCover.textContent = "";
+      } else {
+        packCover.style.backgroundImage = "";
+        packCover.textContent = pack.coverText || pack.label;
+      }
+
+      const ambientBg = document.getElementById("ambientBg");
+      if (ambientBg) {
+        ambientBg.style.backgroundImage = pack.coverImage
+          ? `url('${pack.coverImage}')`
+          : "none";
+      }
+
+      trackList.innerHTML = "";
+```[cite: 10]
+
+Não apagas nada do que já lá estava — depois é só clicar em **Commit changes...** e confirmar. Em menos de um minuto o fundo colorido desfocado já aparece no **`prodbyisaipjspacks.vercel.app`**.
 
       trackList.innerHTML = "";
       pack.tracks.forEach((track, idx) => {
