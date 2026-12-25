@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>prodbyisaipjs — Beat Packs Mensais</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #141417;
+      --surface-hover: #1d1d22;
+      --border: #27272a;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --accent: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 110px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 28px 20px;
+    }
+
+    /* TOPO */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: #1f1f23;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: -0.5px;
+      overflow: hidden;
+    }
+
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .brand span {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .store-link {
+      font-size: 13px;
+      color: var(--bg);
+      background: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: opacity 0.15s;
+    }
+
+    .store-link:hover {
+      opacity: 0.88;
+    }
+
+    /* SELETOR DE MESES */
+    .months-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 24px;
+      scrollbar-width: none;
+    }
+    .months-bar::-webkit-scrollbar { display: none; }
+
+    .month-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .month-btn:hover {
+      color: var(--text);
+      border-color: #3f3f46;
+    }
+
+    .month-btn.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+      font-weight: 600;
+    }
+
+    /* HERO DO PACK */
+    .pack-hero {
+      display: flex;
+      gap: 24px;
+      align-items: flex-end;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .pack-cover {
+      width: 150px;
+      height: 150px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #27272a 0%, #09090b 100%);
+      border: 1px solid #3f3f46;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 14px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      overflow: hidden;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .pack-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .pack-tag {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .pack-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+
+    .pack-meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .pack-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-hover);
+      color: var(--text);
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+
+    .btn:hover {
+      border-color: #52525b;
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    /* LISTA DE FAIXAS */
+    .track-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .track-row {
+      display: grid;
+      grid-template-columns: 36px 1fr 70px 60px 60px 90px;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.12s;
+      cursor: pointer;
+    }
+
+    .track-row:last-child {
+      border-bottom: none;
+    }
+
+    .track-row:hover {
+      background: var(--surface-hover);
+    }
+
+    .track-row.playing {
+      background: #1f1f26;
+    }
+
+    .track-index {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .track-name {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-row.playing .track-name {
+      color: #fff;
+    }
+
+    .track-badge {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .track-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 13px;
+      transition: all 0.15s;
+    }
+
+    .icon-btn:hover {
+      color: var(--text);
+      border-color: #52525b;
+      background: #27272a;
+    }
+
+    /* PATROCINADORES */
+    .sponsors {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 22px;
+    }
+
+    .sponsors-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .sponsors-grid {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sponsor-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color 0.15s;
+    }
+
+    .sponsor-card:hover {
+      border-color: #52525b;
+    }
+
+    /* PLAYER FIXO NO RODAPÉ */
+    .player {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(12, 12, 14, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 14px 20px;
+      z-index: 50;
+    }
+
+    .player-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 2fr 120px;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .now-playing {
+      min-width: 0;
+    }
+
+    .np-title {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .np-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .player-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .ctrl-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 4px;
+      transition: color 0.15s;
+    }
+
+    .ctrl-btn:hover { color: var(--text); }
+
+    .play-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 5px;
+      background: #27272a;
+      border-radius: 999px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--text);
+      border-radius: 999px;
+    }
+
+    .volume-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .volume-wrap input {
+      width: 80px;
+      accent-color: var(--text);
+    }
+
+    /* RESPONSIVO */
+    @media (max-width: 680px) {
+      .pack-hero {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .pack-cover {
+        width: 110px;
+        height: 110px;
+      }
+      .track-row {
+        grid-template-columns: 28px 1fr 78px;
+      }
+      .track-badge { display: none; }
+      .player-inner {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .volume-wrap { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="#" class="brand">
+        <!-- Se subir logo.png na mesma pasta do GitHub, troque o texto abaixo por: <img src="logo.png" alt="prodbyisaipjs"> -->
+        <div class="brand-logo">IP</div>
+        <span>prodbyisaipjs</span>
+      </a>
+      <a href="https://prodbyisaipjs.beatplace.co" target="_blank" class="store-link">
+        Loja / Licenças ↗
+      </a>
+    </header>
+
+    <!-- Seletor de Meses -->
+    <div class="months-bar" id="monthsBar"></div>
+
+    <!-- Cabeçalho do Pack -->
+    <section class="pack-hero">
+      <div class="pack-cover" id="packCover"></div>
+      <div class="pack-info">
+        <div class="pack-tag">Pack Mensal • Áudio em alta qualidade</div>
+        <h1 class="pack-title" id="packTitle"></h1>
+        <div class="pack-meta" id="packMeta"></div>
+        <div class="pack-actions">
+          <button class="btn btn-primary" id="playAllBtn">▶ Ouvir Pack</button>
+          <a class="btn" id="zipDownloadBtn" href="#" target="_blank">↓ Baixar Pack (.zip)</a>
+          <button class="btn" id="shareBtn">Copiar link</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lista de Faixas -->
+    <section class="track-list" id="trackList"></section>
+
+    <!-- Patrocinadores / Apoiadores -->
+    <section class="sponsors">
+      <div class="sponsors-title">Patrocinadores & Parceiros</div>
+      <div class="sponsors-grid" id="sponsorsGrid"></div>
+    </section>
+  </div>
+
+  <!-- Player Fixo -->
+  <div class="player">
+    <div class="player-inner">
+      <div class="now-playing">
+        <div class="np-title" id="npTitle">Selecione uma faixa</div>
+        <div class="np-sub" id="npSub">prodbyisaipjs</div>
+      </div>
+
+      <div class="player-center">
+        <div class="controls">
+          <button class="ctrl-btn" id="prevBtn" title="Anterior">⏮</button>
+          <button class="play-btn" id="playPauseBtn" title="Play/Pause">▶</button>
+          <button class="ctrl-btn" id="nextBtn" title="Próxima">⏭</button>
+        </div>
+        <div class="progress-wrap">
+          <span id="currentTime">0:00</span>
+          <div class="progress-bar" id="progressBar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <span id="duration">0:00</span>
+        </div>
+      </div>
+
+      <div class="volume-wrap">
+        <span style="font-size:13px;color:var(--muted);">🔊</span>
+        <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.9" />
+      </div>
+    </div>
+  </div>
+
+  <audio id="audio"></audio>
+
+  <script>
+    // =========================================================================
+    // 1. EDITE SEUS PACKS MENSAIS AQUI
+    // Para links do Dropbox: troque "?dl=0" no final por "?raw=1" (ou "&dl=1")
+    // =========================================================================
+    const PACKS = [
+      {
+        id: "dez-2026",
+        label: "Dezembro 2026",
+        title: "Pack Dezembro 2026",
+        coverText: "DEZ / 26",
+        coverImage: "", // Ex.: "capa-dez.jpg" ou link direto
+        zipUrl: "#",    // Cole aqui o link do .zip completo
+        tracks: [
+          {
+            title: "Midnight Trap",
+            bpm: "140 BPM",
+            key: "Cm",
+            duration: "2:48",
+            url: "" // Cole aqui o link direto do MP3/WAV
+          },
+          {
+            title: "Noite em Feira",
+            bpm: "132 BPM",
+            key: "F#m",
+            duration: "3:04",
+            url: ""
+          },
+          {
+            title: "Dark Matter",
+            bpm: "148 BPM",
+            key: "Am",
+            duration: "2:55",
+            url: ""
+          }
+        ]
+      },
+      {
+        id: "jan-2027",
+        label: "Janeiro 2027",
+        title: "Pack Janeiro 2027",
+        coverText: "JAN / 27",
+        coverImage: "",
+        zipUrl: "#",
+        tracks: [
+          {
+            title: "Novo Ciclo",
+            bpm: "136 BPM",
+            key: "Dm",
+            duration: "2:41",
+            url: ""
+          },
+          {
+            title: "Subgrave 808",
+            bpm: "144 BPM",
+            key: "Gm",
+            duration: "3:12",
+            url: ""
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. EDITE SEUS PATROCINADORES / PARCEIROS AQUI
+    // =========================================================================
+    const SPONSORS = [
+      { name: "prodbyisaipjs.beatplace.co", url: "https://prodbyisaipjs.beatplace.co" },
+      { name: "Seu Patrocinador Aqui", url: "#" }
+    ];
+
+    // =========================================================================
+    // LÓGICA DO PLAYER (NÃO PRECISA MEXER)
+    // =========================================================================
+    let currentPackIndex = 0;
+    let currentTrackIndex = -1;
+
+    const audio = document.getElementById("audio");
+    const monthsBar = document.getElementById("monthsBar");
+    const packCover = document.getElementById("packCover");
+    const packTitle = document.getElementById("packTitle");
+    const packMeta = document.getElementById("packMeta");
+    const zipDownloadBtn = document.getElementById("zipDownloadBtn");
+    const trackList = document.getElementById("trackList");
+    const sponsorsGrid = document.getElementById("sponsorsGrid");
+
+    const npTitle = document.getElementById("npTitle");
+    const npSub = document.getElementById("npSub");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const progressBar = document.getElementById("progressBar");
+    const progressFill = document.getElementById("progressFill");
+    const currentTimeEl = document.getElementById("currentTime");
+    const durationEl = document.getElementById("duration");
+    const volumeSlider = document.getElementById("volumeSlider");
+
+    function renderMonths() {
+      monthsBar.innerHTML = "";
+      PACKS.forEach((pack, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "month-btn" + (idx === currentPackIndex ? " active" : "");
+        btn.textContent = pack.label;
+        btn.onclick = () => {
+          currentPackIndex = idx;
+          currentTrackIndex = -1;
+          renderMonths();
+          renderPack();
+        };
+        monthsBar.appendChild(btn);
+      });
+    }
+
+    function renderPack() {
+      const pack = PACKS[currentPackIndex];
+      packTitle.textContent = pack.title;
+      packMeta.textContent = `${pack.tracks.length} faixas • prodbyisaipjs`;
+      zipDownloadBtn.href = pack.zipUrl || "#";
+
+      if (pack.coverImage) {
+        packCover.style.backgroundImage = `url('${pack.coverImage}')`;
+        packCover.textContent = "";
+      } else {
+        packCover.style.backgroundImage = "";
+        packCover.textContent = pack.coverText || pack.label;
+      }
+
+      trackList.innerHTML = "";
+      pack.tracks.forEach((track, idx) => {
+        const row = document.createElement("div");
+        row.className = "track-row" + (idx === currentTrackIndex ? " playing" : "");
+        row.innerHTML = `
+          <div class="track-index">${idx === currentTrackIndex && !audio.paused ? "❚❚" : idx + 1}</div>
+          <div class="track-name">${track.title}</div>
+          <div class="track-badge">${track.bpm}</div>
+          <div class="track-badge">${track.key}</div>
+          <div class="track-badge">${track.duration}</div>
+          <div class="track-actions">
+            <a class="icon-btn" href="${track.url || '#'}" download title="Baixar faixa" onclick="event.stopPropagation(); if(!'${track.url}') { alert('Adicione o link direto do áudio no código.'); return false; }">↓</a>
+          </div>
+        `;
+        row.onclick = () => playTrack(idx);
+        trackList.appendChild(row);
+      });
+    }
+
+    function renderSponsors() {
+      sponsorsGrid.innerHTML = "";
+      SPONSORS.forEach(s => {
+        const a = document.createElement("a");
+        a.className = "sponsor-card";
+        a.href = s.url;
+        a.target = "_blank";
+        a.textContent = s.name;
+        sponsorsGrid.appendChild(a);
+      });
+    }
+
+    function playTrack(idx) {
+      const pack = PACKS[currentPackIndex];
+      const track = pack.tracks[idx];
+      if (!track) return;
+
+      currentTrackIndex = idx;
+      npTitle.textContent = track.title;
+      npSub.textContent = `${pack.label} • ${track.bpm} • ${track.key}`;
+
+      if (!track.url) {
+        audio.pause();
+        playPauseBtn.textContent = "▶";
+        renderPack();
+        alert(`"${track.title}" ainda está sem link de áudio. Cole o link direto do Dropbox/Cloudflare R2 no array PACKS.`);
+        return;
+      }
+
+      if (audio.src !== track.url) {
+        audio.src = track.url;
+      }
+      audio.play();
+      playPauseBtn.textContent = "❚❚";
+      renderPack();
+    }
+
+    function formatTime(sec) {
+      if (!sec || isNaN(sec)) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    playPauseBtn.onclick = () => {
+      if (currentTrackIndex === -1) {
+        playTrack(0);
+        return;
+      }
+      if (audio.paused) {
+        audio.play();
+        playPauseBtn.textContent = "❚❚";
+      } else {
+        audio.pause();
+        playPauseBtn.textContent = "▶";
+      }
+      renderPack();
+    };
+
+    document.getElementById("playAllBtn").onclick = () => playTrack(0);
+
+    prevBtn.onclick = () => {
+      const len = PACKS[currentPackIndex].tracks.length;
+      if (len === 0) return;
+      const nextIdx = currentTrackIndex <= 0 ? len - 1 : currentTrackIndex - 1;
+      playTrack(nextIdx);
+    };
+
+    nextBtn.onclick = () => {
+      const len = PACKS[currentPackIndex].tracks.length;
+      if (len === 0) return;
+      const nextIdx = (currentTrackIndex + 1) % len;
+      playTrack(nextIdx);
+    };
+
+    audio.addEventListener("timeupdate", () => {
+      if (!audio.duration) return;
+      progressFill.style.width = (audio.currentTime / audio.duration) * 100 + "%";
+      currentTimeEl.textContent = formatTime(audio.currentTime);
+      durationEl.textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener("ended", () => nextBtn.onclick());
+
+    progressBar.onclick = (e) => {
+      if (!audio.duration) return;
+      const rect = progressBar.getBoundingClientRect();
+      const pct = (e.clientX - rect.left) / rect.width;
+      audio.currentTime = pct * audio.duration;
+    };
+
+    volumeSlider.oninput = (e) => {
+      audio.volume = e.target.value;
+    };
+
+    document.getElementById("shareBtn").onclick = () => {
+      navigator.clipboard.writeText(window.location.href);
+      const btn = document.getElementById("shareBtn");
+      btn.textContent = "Link copiado!";
+      setTimeout(() => (btn.textContent = "Copiar link"), 1500);
+    };
+
+    renderMonths();
+    renderPack();
+    renderSponsors();
+  </script>
+</body>
+</html>
