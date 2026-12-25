@@ -771,7 +771,7 @@
           <div class="track-badge">${track.key}</div>
           <div class="track-badge">${track.duration}</div>
           <div class="track-actions">
-            <a class="icon-btn" href="${track.url || '#'}" download title="Baixar faixa" onclick="event.stopPropagation(); if(!'${track.url}') { alert('Adicione o link direto do áudio no código.'); return false; }">↓</a>
+          <a class="icon-btn" href="${track.url ? track.url.replace('raw=1', 'dl=1') : '#'}" target="_blank" rel="noopener" title="Baixar faixa" onclick="event.stopPropagation(); if(!'${track.url}') { alert('Adicione o link direto do áudio no código.'); return false; }">↓</a>
           </div>
         `;
         row.onclick = () => playTrack(idx);
