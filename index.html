@@ -5,6 +5,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>prodbyisaipjs — Beat Packs Mensais</title>
+
+  <!-- Preview no WhatsApp / Redes Sociais (Open Graph) -->
+  <meta property="og:title" content="prodbyisaipjs — Beat Packs Mensais" />
+  <meta property="og:description" content="Ouça e baixe os packs mensais de beats em alta qualidade. Trap, Dark Trap e Underground." />
+  <meta property="og:image" content="https://prodbyisaipjspacks.vercel.app/capajaneiro.jpeg" />
+  <meta property="og:url" content="https://prodbyisaipjspacks.vercel.app" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="prodbyisaipjs — Beat Packs Mensais" />
+  <meta name="twitter:description" content="Ouça e baixe os packs mensais de beats em alta qualidade." />
+  <meta name="twitter:image" content="https://prodbyisaipjspacks.vercel.app/capajaneiro.jpeg" />
+
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -110,7 +122,10 @@
       margin-bottom: 24px;
       scrollbar-width: none;
     }
-    .months-bar::-webkit-scrollbar { display: none; }
+
+    .months-bar::-webkit-scrollbar {
+      display: none;
+    }
 
     .month-btn {
       background: var(--surface);
@@ -419,7 +434,9 @@
       transition: color 0.15s;
     }
 
-    .ctrl-btn:hover { color: var(--text); }
+    .ctrl-btn:hover {
+      color: var(--text);
+    }
 
     .play-btn {
       width: 36px;
@@ -455,7 +472,9 @@
     }
 
     @keyframes spin {
-      to { transform: rotate(360deg); }
+      to {
+        transform: rotate(360deg);
+      }
     }
 
     .progress-wrap {
@@ -502,19 +521,28 @@
         flex-direction: column;
         align-items: flex-start;
       }
+
       .pack-cover {
         width: 110px;
         height: 110px;
       }
+
       .track-row {
         grid-template-columns: 28px 1fr 78px;
       }
-      .track-badge { display: none; }
+
+      .track-badge {
+        display: none;
+      }
+
       .player-inner {
         grid-template-columns: 1fr;
         gap: 10px;
       }
-      .volume-wrap { display: none; }
+
+      .volume-wrap {
+        display: none;
+      }
     }
 
     /* FUNDO DINÂMICO DESFOCADO (AMBIENT BLUR) */
@@ -545,6 +573,7 @@
     }
   </style>
 </head>
+
 <body>
   <div class="ambient-bg" id="ambientBg"></div>
   <div class="container">
@@ -815,6 +844,17 @@
       }
     }
 
+    function copyTrackLink(event, packId, trackIdx, btn) {
+      event.stopPropagation();
+      const url = `${window.location.origin}${window.location.pathname}?pack=${packId}&track=${trackIdx + 1}`;
+      navigator.clipboard.writeText(url);
+      const original = btn.textContent;
+      btn.textContent = "✓";
+      setTimeout(() => {
+        btn.textContent = original;
+      }, 1200);
+    }
+
     function renderMonths() {
       monthsBar.innerHTML = "";
       PACKS.forEach((pack, idx) => {
@@ -869,6 +909,8 @@
           }
         }
 
+        const dlUrl = track.url ? track.url.replace("raw=1", "dl=1") : "#";
+
         row.innerHTML = `
           <div class="track-index">${indexHtml}</div>
           <div class="track-name">${track.title}</div>
@@ -876,7 +918,8 @@
           <div class="track-badge">${track.key}</div>
           <div class="track-badge">${track.duration}</div>
           <div class="track-actions">
-            <a class="icon-btn" href="${track.url ? track.url.replace('raw=1', 'dl=1') : '#'}" target="_blank" rel="noopener" title="Baixar faixa" onclick="event.stopPropagation(); if(!'${track.url}') { alert('Adicione o link direto do áudio no código.'); return false; }">↓</a>
+            <button class="icon-btn" title="Copiar link da faixa" onclick="copyTrackLink(event, '${pack.id}', ${idx}, this)">🔗</button>
+            <a class="icon-btn" href="${dlUrl}" target="_blank" rel="noopener" title="Baixar faixa" onclick="event.stopPropagation(); if(!'${track.url}') { alert('Adicione o link direto do áudio no código.'); return false; }">↓</a>
           </div>
         `;
         row.onclick = () => playTrack(idx);
@@ -1034,9 +1077,37 @@
       setTimeout(() => (btn.textContent = "Copiar link"), 1500);
     };
 
+    // Atalho de teclado: Barra de espaço = Play / Pause
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && e.target.tagName !== "INPUT" && e.target.tagName !== "TEXTAREA") {
+        e.preventDefault();
+        playPauseBtn.onclick();
+      }
+    });
+
+    // Abre direto na faixa se o link vier com ?pack=...&track=...
+    const params = new URLSearchParams(window.location.search);
+    const paramPack = params.get("pack");
+    const paramTrack = parseInt(params.get("track"), 10);
+    if (paramPack) {
+      const foundPack = PACKS.findIndex(p => p.id === paramPack);
+      if (foundPack !== -1) {
+        currentPackIndex = foundPack;
+      }
+    }
+
     renderMonths();
     renderPack();
     renderSponsors();
+
+    if (!isNaN(paramTrack) && paramTrack >= 1 && paramTrack <= PACKS[currentPackIndex].tracks.length) {
+      currentTrackIndex = paramTrack - 1;
+      const t = PACKS[currentPackIndex].tracks[currentTrackIndex];
+      npTitle.textContent = t.title;
+      npSub.textContent = `${PACKS[currentPackIndex].label} • ${t.bpm} • ${t.key}`;
+      renderPack();
+    }
   </script>
 </body>
+
 </html>
