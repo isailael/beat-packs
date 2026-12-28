@@ -1115,7 +1115,7 @@
           accent2: "#ef4444",
           glow: "rgba(245, 158, 11, 0.28)"
         },
-        zipUrl: "https://www.dropbox.com/scl/fi/lm7k9nqyxtan7y2hr0v5w/Release-136-em-prodbyisaipjs.wav?rlkey=n9g4k4wo9b6k2cpeu4ky2fxrt&st=zxhdodxg&dl=1",
+        zipUrl: "",
         tracks: [
           {
             title: "Release",
@@ -1123,6 +1123,41 @@
             key: "Em",
             duration: "-",
             url: "https://www.dropbox.com/scl/fi/lm7k9nqyxtan7y2hr0v5w/Release-136-em-prodbyisaipjs.wav?rlkey=n9g4k4wo9b6k2cpeu4ky2fxrt&st=zxhdodxg&raw=1"
+          },
+          {
+            title: "dEStroy",
+            bpm: "136 BPM",
+            key: "D#m",
+            duration: "-",
+            url: "https://www.dropbox.com/scl/fi/7upj5khfohz935v9p3mzk/dEStroy-136-d-m-prodbyisaipjs.wav?rlkey=zbuv7ov829pzhfbzek5aruwbg&st=torg3k55&raw=1"
+          },
+          {
+            title: "2k26",
+            bpm: "142 BPM",
+            key: "Cmaj",
+            duration: "-",
+            url: "https://www.dropbox.com/scl/fi/8q417clfe1eq84c4kcl36/2k26-142-Cmaj-prodbyisaipjs.wav?rlkey=hwqk0y9m8ep32szqk6r5xkmbj&st=v20pz2j4&raw=1"
+          },
+          {
+            title: "subway",
+            bpm: "144 BPM",
+            key: "D#m",
+            duration: "-",
+            url: "https://www.dropbox.com/scl/fi/u8w5e86z9o19irrwfg23a/subway-144-d-m-prodbyisaipjs.mp3?rlkey=o37b0492ojpa09f4kwia2023b&st=nvc9ow34&raw=1"
+          },
+          {
+            title: "Vegas",
+            bpm: "133 BPM",
+            key: "Bm",
+            duration: "-",
+            url: "https://www.dropbox.com/scl/fi/zt5skb74aly2m6cjfkxx4/Vegas-133-bm-prodbyisaipjs.mp3?rlkey=61mybuxgipahgp42f8hh2blvb&st=u0mdoukv&raw=1"
+          },
+          {
+            title: "Vamp",
+            bpm: "140 BPM",
+            key: "Dm",
+            duration: "-",
+            url: "https://www.dropbox.com/scl/fi/phmeqcqjxdkddmc1mnz4j/Vamp-140-dm-prodyisaipjs.wav?rlkey=yaji9gkmqa2wunqzovgqs4zt2&st=7ag3yw5o&raw=1"
           }
         ]
       }
@@ -1305,8 +1340,14 @@
         : "Pack Mensal • Áudio em alta qualidade";
       packTitle.textContent = pack.title;
       packMeta.textContent = `${pack.tracks.length} ${pack.tracks.length === 1 ? "faixa" : "faixas"} • prodbyisaipjs`;
-      zipDownloadBtn.href = pack.zipUrl || "#";
-      zipDownloadBtn.textContent = pack.tracks.length === 1 ? "↓ Baixar faixa" : "↓ Baixar Pack (.zip)";
+
+      if (pack.zipUrl) {
+        zipDownloadBtn.style.display = "inline-flex";
+        zipDownloadBtn.href = pack.zipUrl;
+        zipDownloadBtn.textContent = pack.tracks.length === 1 ? "↓ Baixar faixa" : "↓ Baixar Pack (.zip)";
+      } else {
+        zipDownloadBtn.style.display = "none";
+      }
 
       if (pack.coverImage) {
         packCover.style.backgroundImage = `url('${pack.coverImage}')`;
