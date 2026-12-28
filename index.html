@@ -30,7 +30,9 @@
       --border: #27272a;
       --text: #fafafa;
       --muted: #a1a1aa;
-      --accent: #ffffff;
+      --accent-1: #2dd4bf;
+      --accent-2: #fb923c;
+      --accent-glow: rgba(45, 212, 191, 0.25);
     }
 
     * {
@@ -287,6 +289,10 @@
       justify-content: center;
     }
 
+    .track-row.playing .track-index {
+      color: var(--accent-1);
+    }
+
     .track-name {
       font-size: 14px;
       font-weight: 600;
@@ -372,18 +378,36 @@
       border-color: #52525b;
     }
 
-    /* PLAYER FIXO NO RODAPÉ (VISUAL SÓBRIO / GLASS) */
+    /* PLAYER FIXO NO RODAPÉ (COR DOSADA DA CAPA + MOVIMENTO SUTIL) */
     .player {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(12, 12, 15, 0.82);
-      backdrop-filter: blur(28px) saturate(1.2);
-      -webkit-backdrop-filter: blur(28px) saturate(1.2);
+      background: rgba(11, 11, 15, 0.84);
+      backdrop-filter: blur(28px) saturate(1.3);
+      -webkit-backdrop-filter: blur(28px) saturate(1.3);
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       padding: 12px 20px;
       z-index: 50;
+      overflow: hidden;
+    }
+
+    /* Fio de luz sutil no topo do player com as cores do pack */
+    .player::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent 5%, var(--accent-1) 35%, var(--accent-2) 65%, transparent 95%);
+      opacity: 0.55;
+      transition: background 0.5s ease;
+    }
+
+    .player.is-playing::before {
+      opacity: 0.85;
     }
 
     .player-inner {
@@ -403,12 +427,12 @@
     }
 
     .np-cover {
-      width: 44px;
-      height: 44px;
-      border-radius: 8px;
+      width: 46px;
+      height: 46px;
+      border-radius: 9px;
       flex-shrink: 0;
       background: #1f1f23;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       background-size: cover;
       background-position: center;
       display: flex;
@@ -417,6 +441,12 @@
       font-size: 10px;
       font-weight: 700;
       color: var(--muted);
+      transition: box-shadow 0.4s ease, border-color 0.4s ease;
+    }
+
+    .player.is-playing .np-cover {
+      border-color: var(--accent-1);
+      box-shadow: 0 0 16px var(--accent-glow);
     }
 
     .np-text {
@@ -457,7 +487,7 @@
     .ctrl-btn {
       background: transparent;
       border: none;
-      color: rgba(250, 250, 250, 0.65);
+      color: rgba(250, 250, 250, 0.72);
       cursor: pointer;
       width: 32px;
       height: 32px;
@@ -469,42 +499,57 @@
     }
 
     .ctrl-btn:hover {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.08);
+      color: var(--accent-1);
+      background: rgba(255, 255, 255, 0.07);
     }
 
     .ctrl-btn svg {
-      width: 17px;
-      height: 17px;
+      width: 18px;
+      height: 18px;
       fill: currentColor;
     }
 
     .play-btn {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.92);
-      color: #09090b;
-      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      border: 1.5px solid var(--accent-1);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.12s ease, background 0.15s ease;
+      box-shadow: 0 0 12px var(--accent-glow);
+      transition: transform 0.14s ease, box-shadow 0.25s ease, background 0.2s ease, border-color 0.4s ease;
     }
 
     .play-btn:hover {
-      transform: scale(1.05);
-      background: #ffffff;
+      transform: scale(1.06);
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 0 18px var(--accent-glow);
     }
 
     .play-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.95);
+    }
+
+    .player.is-playing .play-btn {
+      animation: softPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes softPulse {
+      0%, 100% {
+        box-shadow: 0 0 10px var(--accent-glow);
+      }
+      50% {
+        box-shadow: 0 0 20px var(--accent-glow);
+      }
     }
 
     .play-btn svg {
-      width: 16px;
-      height: 16px;
+      width: 17px;
+      height: 17px;
       fill: currentColor;
     }
 
@@ -512,8 +557,8 @@
     .spinner {
       width: 14px;
       height: 14px;
-      border: 2px solid rgba(0, 0, 0, 0.25);
-      border-top-color: currentColor;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-top-color: var(--accent-1);
       border-radius: 50%;
       animation: spin 0.7s linear infinite;
       display: inline-block;
@@ -523,7 +568,7 @@
       width: 12px;
       height: 12px;
       border-color: rgba(255, 255, 255, 0.25);
-      border-top-color: #ffffff;
+      border-top-color: var(--accent-1);
     }
 
     @keyframes spin {
@@ -559,22 +604,29 @@
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: rgba(255, 255, 255, 0.88);
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
       border-radius: 999px;
       position: relative;
+      box-shadow: 0 0 8px var(--accent-glow);
     }
 
-    .progress-bar:hover .progress-fill::after {
+    .progress-fill::after {
       content: "";
       position: absolute;
       right: -5px;
       top: 50%;
-      transform: translateY(-50%);
+      transform: translateY(-50%) scale(0);
       width: 10px;
       height: 10px;
       border-radius: 50%;
       background: #ffffff;
-      box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 0 8px var(--accent-2);
+      transition: transform 0.12s ease;
+    }
+
+    .progress-bar:hover .progress-fill::after,
+    .player.is-playing .progress-fill::after {
+      transform: translateY(-50%) scale(1);
     }
 
     .volume-wrap {
@@ -609,7 +661,7 @@
       width: 12px;
       height: 12px;
       border-radius: 50%;
-      background: #fafafa;
+      background: var(--accent-1);
       cursor: pointer;
       transition: transform 0.1s ease;
     }
@@ -644,8 +696,8 @@
       }
 
       .np-cover {
-        width: 38px;
-        height: 38px;
+        width: 40px;
+        height: 40px;
       }
 
       .volume-wrap {
@@ -718,7 +770,7 @@
   </div>
 
   <!-- Player Fixo -->
-  <div class="player">
+  <div class="player" id="playerBar">
     <div class="player-inner">
       <div class="now-playing">
         <div class="np-cover" id="npCover"></div>
@@ -762,6 +814,7 @@
     // =========================================================================
     // 1. EDITE SEUS PACKS MENSAIS AQUI
     // Para links do Dropbox: troque "?dl=0" no final por "?raw=1" (ou "&dl=1")
+    // theme: [cor principal, cor secundária, cor do brilho suave]
     // =========================================================================
     const PACKS = [
       {
@@ -770,6 +823,11 @@
         title: "Pack Janeiro 2027",
         coverText: "JAN / 27",
         coverImage: "capajaneiro.jpeg",
+        theme: {
+          accent1: "#2dd4bf",
+          accent2: "#fb923c",
+          glow: "rgba(45, 212, 191, 0.28)"
+        },
         zipUrl: "https://www.dropbox.com/scl/fo/d4n2az4gnl2nf657unfja/AGk3mTh70SvzYK8CrphbxLE?rlkey=fx0vmlfk4tq7bxrp7dk6m5egp&st=ve1cqo45&dl=1",
         tracks: [
           {
@@ -822,6 +880,11 @@
         title: "Pack Dezembro 2026",
         coverText: "DEZ / 26",
         coverImage: "psicocapa.jpeg",
+        theme: {
+          accent1: "#a855f7",
+          accent2: "#38bdf8",
+          glow: "rgba(168, 85, 247, 0.28)"
+        },
         zipUrl: "https://www.dropbox.com/scl/fo/xo9hoeq5y11swvsllt63v/AH4bLdy1e-_ySqDng0ML6wM?rlkey=oyk7ievrkqwa45pbqpi0qpcct&st=uch5c667&dl=1",
         tracks: [
           {
@@ -934,6 +997,7 @@
     let isLoading = false;
 
     const audio = document.getElementById("audio");
+    const playerBar = document.getElementById("playerBar");
     const monthsBar = document.getElementById("monthsBar");
     const packCover = document.getElementById("packCover");
     const packTitle = document.getElementById("packTitle");
@@ -954,7 +1018,21 @@
     const durationEl = document.getElementById("duration");
     const volumeSlider = document.getElementById("volumeSlider");
 
+    function applyPackTheme(pack) {
+      const root = document.documentElement;
+      const t = pack.theme || {
+        accent1: "#2dd4bf",
+        accent2: "#fb923c",
+        glow: "rgba(45, 212, 191, 0.28)"
+      };
+      root.style.setProperty("--accent-1", t.accent1);
+      root.style.setProperty("--accent-2", t.accent2);
+      root.style.setProperty("--accent-glow", t.glow);
+    }
+
     function updatePlayButton() {
+      const playing = !audio.paused && !isLoading;
+      playerBar.classList.toggle("is-playing", playing);
       if (isLoading) {
         playPauseBtn.innerHTML = '<span class="spinner"></span>';
       } else {
@@ -1003,6 +1081,7 @@
 
     function renderPack() {
       const pack = PACKS[currentPackIndex];
+      applyPackTheme(pack);
       packTitle.textContent = pack.title;
       packMeta.textContent = `${pack.tracks.length} faixas • prodbyisaipjs`;
       zipDownloadBtn.href = pack.zipUrl || "#";
@@ -1077,6 +1156,7 @@
       currentTrackIndex = idx;
       npTitle.textContent = track.title;
       npSub.textContent = `${pack.label} • ${track.bpm} • ${track.key}`;
+      applyPackTheme(pack);
       updatePlayerCover(pack);
 
       if (!track.url) {
