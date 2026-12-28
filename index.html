@@ -61,7 +61,14 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 28px;
-      gap: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
@@ -100,6 +107,24 @@
       letter-spacing: -0.02em;
     }
 
+    .private-btn {
+      font-size: 12.5px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+
+    .private-btn:hover {
+      color: var(--text);
+      border-color: #52525b;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
     .store-link {
       font-size: 13px;
       color: var(--bg);
@@ -113,6 +138,77 @@
 
     .store-link:hover {
       opacity: 0.88;
+    }
+
+    /* MODAL DE ACESSO PRIVADO */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: #141418;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .modal-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .modal-input {
+      width: 100%;
+      background: #09090b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 10px;
+      letter-spacing: 0.04em;
+    }
+
+    .modal-input:focus {
+      border-color: var(--accent-1);
+    }
+
+    .modal-error {
+      font-size: 12px;
+      color: #f87171;
+      min-height: 16px;
+      margin-bottom: 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
     }
 
     /* SELETOR DE MESES */
@@ -152,6 +248,17 @@
       color: var(--bg);
       border-color: var(--text);
       font-weight: 600;
+    }
+
+    .month-btn.private-chip {
+      border-color: var(--accent-1);
+      color: var(--accent-1);
+    }
+
+    .month-btn.private-chip.active {
+      background: var(--accent-1);
+      color: #09090b;
+      border-color: var(--accent-1);
     }
 
     /* HERO DO PACK */
@@ -393,7 +500,6 @@
       overflow: hidden;
     }
 
-    /* Fio de luz sutil no topo do player com as cores do pack */
     .player::before {
       content: "";
       position: absolute;
@@ -736,9 +842,12 @@
         <div class="brand-logo"><img src="2Fundotrasparente.png" alt="prodbyisaipjs"></div>
         <span>prodbyisaipjs</span>
       </a>
-      <a href="https://prodbyisaipjs.beatplace.co" target="_blank" class="store-link">
-        Loja / Licenças ↗
-      </a>
+      <div class="header-actions">
+        <button class="private-btn" id="openCodeModalBtn">Acesso privado</button>
+        <a href="https://prodbyisaipjs.beatplace.co" target="_blank" class="store-link">
+          Loja / Licenças ↗
+        </a>
+      </div>
     </header>
 
     <!-- Seletor de Meses -->
@@ -748,7 +857,7 @@
     <section class="pack-hero">
       <div class="pack-cover" id="packCover"></div>
       <div class="pack-info">
-        <div class="pack-tag">Pack Mensal • Áudio em alta qualidade</div>
+        <div class="pack-tag" id="packTag">Pack Mensal • Áudio em alta qualidade</div>
         <h1 class="pack-title" id="packTitle"></h1>
         <div class="pack-meta" id="packMeta"></div>
         <div class="pack-actions">
@@ -767,6 +876,20 @@
       <div class="sponsors-title">Links</div>
       <div class="sponsors-grid" id="sponsorsGrid"></div>
     </section>
+  </div>
+
+  <!-- Modal de Acesso Privado -->
+  <div class="modal-backdrop" id="codeModal">
+    <div class="modal-card">
+      <div class="modal-title">Acesso privado</div>
+      <div class="modal-desc">Digite o código enviado para liberar o seu pack exclusivo.</div>
+      <input type="text" class="modal-input" id="codeInput" placeholder="Ex: FLAVIO27" autocomplete="off" />
+      <div class="modal-error" id="codeError"></div>
+      <div class="modal-actions">
+        <button class="btn" id="closeCodeModalBtn">Cancelar</button>
+        <button class="btn btn-primary" id="submitCodeBtn">Entrar</button>
+      </div>
+    </div>
   </div>
 
   <!-- Player Fixo -->
@@ -812,9 +935,7 @@
 
   <script>
     // =========================================================================
-    // 1. EDITE SEUS PACKS MENSAIS AQUI
-    // Para links do Dropbox: troque "?dl=0" no final por "?raw=1" (ou "&dl=1")
-    // theme: [cor principal, cor secundária, cor do brilho suave]
+    // 1. PACKS PÚBLICOS (aparecem para todo mundo)
     // =========================================================================
     const PACKS = [
       {
@@ -976,7 +1097,42 @@
     ];
 
     // =========================================================================
-    // 2. LINKS
+    // 2. PACKS PRIVADOS (só aparecem com o código ou link ?code=CODIGO)
+    // Link direto do Flávio:
+    // https://prodbyisaipjspacks.vercel.app/?code=FLAVIO27
+    // =========================================================================
+    const PRIVATE_PACKS = [
+      {
+        id: "flavio",
+        code: "FLAVIO27",
+        label: "Flávio",
+        title: "Beats do Flávio",
+        coverText: "FLÁVIO",
+        coverImage: "",
+        private: true,
+        theme: {
+          accent1: "#f59e0b",
+          accent2: "#ef4444",
+          glow: "rgba(245, 158, 11, 0.28)"
+        },
+        zipUrl: "https://www.dropbox.com/scl/fi/lm7k9nqyxtan7y2hr0v5w/Release-136-em-prodbyisaipjs.wav?rlkey=n9g4k4wo9b6k2cpeu4ky2fxrt&st=zxhdodxg&dl=1",
+        tracks: [
+          {
+            title: "Release",
+            bpm: "136 BPM",
+            key: "Em",
+            duration: "-",
+            url: "https://www.dropbox.com/scl/fi/lm7k9nqyxtan7y2hr0v5w/Release-136-em-prodbyisaipjs.wav?rlkey=n9g4k4wo9b6k2cpeu4ky2fxrt&st=zxhdodxg&raw=1"
+          }
+        ]
+      }
+    ];
+
+    // Lista visível no momento (públicos + privados desbloqueados nesta sessão)
+    const VISIBLE_PACKS = [...PACKS];
+
+    // =========================================================================
+    // 3. LINKS
     // =========================================================================
     const SPONSORS = [
       { name: "prodbyisaipjs.beatplace.co", url: "https://prodbyisaipjs.beatplace.co" },
@@ -999,6 +1155,7 @@
     const audio = document.getElementById("audio");
     const playerBar = document.getElementById("playerBar");
     const monthsBar = document.getElementById("monthsBar");
+    const packTag = document.getElementById("packTag");
     const packCover = document.getElementById("packCover");
     const packTitle = document.getElementById("packTitle");
     const packMeta = document.getElementById("packMeta");
@@ -1017,6 +1174,65 @@
     const currentTimeEl = document.getElementById("currentTime");
     const durationEl = document.getElementById("duration");
     const volumeSlider = document.getElementById("volumeSlider");
+
+    const codeModal = document.getElementById("codeModal");
+    const codeInput = document.getElementById("codeInput");
+    const codeError = document.getElementById("codeError");
+    const openCodeModalBtn = document.getElementById("openCodeModalBtn");
+    const closeCodeModalBtn = document.getElementById("closeCodeModalBtn");
+    const submitCodeBtn = document.getElementById("submitCodeBtn");
+
+    function unlockPrivatePack(rawCode) {
+      const normalized = (rawCode || "").trim().toUpperCase();
+      if (!normalized) return false;
+
+      const found = PRIVATE_PACKS.find(p => p.code.toUpperCase() === normalized);
+      if (!found) return false;
+
+      let idx = VISIBLE_PACKS.findIndex(p => p.id === found.id);
+      if (idx === -1) {
+        VISIBLE_PACKS.unshift(found);
+        idx = 0;
+      }
+
+      currentPackIndex = idx;
+      currentTrackIndex = -1;
+      isLoading = false;
+      updatePlayButton();
+      renderMonths();
+      renderPack();
+      return true;
+    }
+
+    function openCodeModal() {
+      codeError.textContent = "";
+      codeInput.value = "";
+      codeModal.classList.add("open");
+      setTimeout(() => codeInput.focus(), 50);
+    }
+
+    function closeCodeModal() {
+      codeModal.classList.remove("open");
+    }
+
+    openCodeModalBtn.onclick = openCodeModal;
+    closeCodeModalBtn.onclick = closeCodeModal;
+    codeModal.onclick = (e) => {
+      if (e.target === codeModal) closeCodeModal();
+    };
+
+    submitCodeBtn.onclick = () => {
+      const ok = unlockPrivatePack(codeInput.value);
+      if (ok) {
+        closeCodeModal();
+      } else {
+        codeError.textContent = "Código inválido. Confira e tente novamente.";
+      }
+    };
+
+    codeInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") submitCodeBtn.onclick();
+    });
 
     function applyPackTheme(pack) {
       const root = document.documentElement;
@@ -1052,7 +1268,9 @@
 
     function copyTrackLink(event, packId, trackIdx, btn) {
       event.stopPropagation();
-      const url = `${window.location.origin}${window.location.pathname}?pack=${packId}&track=${trackIdx + 1}`;
+      const pack = VISIBLE_PACKS.find(p => p.id === packId);
+      const codeParam = pack && pack.private ? `&code=${encodeURIComponent(pack.code)}` : "";
+      const url = `${window.location.origin}${window.location.pathname}?pack=${packId}&track=${trackIdx + 1}${codeParam}`;
       navigator.clipboard.writeText(url);
       const original = btn.textContent;
       btn.textContent = "✓";
@@ -1063,10 +1281,10 @@
 
     function renderMonths() {
       monthsBar.innerHTML = "";
-      PACKS.forEach((pack, idx) => {
+      VISIBLE_PACKS.forEach((pack, idx) => {
         const btn = document.createElement("button");
-        btn.className = "month-btn" + (idx === currentPackIndex ? " active" : "");
-        btn.textContent = pack.label;
+        btn.className = "month-btn" + (pack.private ? " private-chip" : "") + (idx === currentPackIndex ? " active" : "");
+        btn.textContent = pack.private ? `🔒 ${pack.label}` : pack.label;
         btn.onclick = () => {
           currentPackIndex = idx;
           currentTrackIndex = -1;
@@ -1080,11 +1298,15 @@
     }
 
     function renderPack() {
-      const pack = PACKS[currentPackIndex];
+      const pack = VISIBLE_PACKS[currentPackIndex];
       applyPackTheme(pack);
+      packTag.textContent = pack.private
+        ? "Exclusivo • Acesso privado"
+        : "Pack Mensal • Áudio em alta qualidade";
       packTitle.textContent = pack.title;
-      packMeta.textContent = `${pack.tracks.length} faixas • prodbyisaipjs`;
+      packMeta.textContent = `${pack.tracks.length} ${pack.tracks.length === 1 ? "faixa" : "faixas"} • prodbyisaipjs`;
       zipDownloadBtn.href = pack.zipUrl || "#";
+      zipDownloadBtn.textContent = pack.tracks.length === 1 ? "↓ Baixar faixa" : "↓ Baixar Pack (.zip)";
 
       if (pack.coverImage) {
         packCover.style.backgroundImage = `url('${pack.coverImage}')`;
@@ -1149,7 +1371,7 @@
     }
 
     function playTrack(idx) {
-      const pack = PACKS[currentPackIndex];
+      const pack = VISIBLE_PACKS[currentPackIndex];
       const track = pack.tracks[idx];
       if (!track) return;
 
@@ -1164,7 +1386,7 @@
         isLoading = false;
         updatePlayButton();
         renderPack();
-        alert(`"${track.title}" ainda está sem link de áudio. Cole o link direto do Dropbox/Cloudflare R2 no array PACKS.`);
+        alert(`"${track.title}" ainda está sem link de áudio.`);
         return;
       }
 
@@ -1191,7 +1413,6 @@
       return `${m}:${s}`;
     }
 
-    // Eventos de carregamento e duração real
     audio.addEventListener("loadstart", () => {
       if (currentTrackIndex !== -1) {
         isLoading = true;
@@ -1210,8 +1431,8 @@
       if (!audio.duration || isNaN(audio.duration)) return;
       const formatted = formatTime(audio.duration);
       durationEl.textContent = formatted;
-      if (currentTrackIndex !== -1 && PACKS[currentPackIndex].tracks[currentTrackIndex]) {
-        PACKS[currentPackIndex].tracks[currentTrackIndex].duration = formatted;
+      if (currentTrackIndex !== -1 && VISIBLE_PACKS[currentPackIndex].tracks[currentTrackIndex]) {
+        VISIBLE_PACKS[currentPackIndex].tracks[currentTrackIndex].duration = formatted;
         renderPack();
       }
     });
@@ -1248,14 +1469,14 @@
     document.getElementById("playAllBtn").onclick = () => playTrack(0);
 
     prevBtn.onclick = () => {
-      const len = PACKS[currentPackIndex].tracks.length;
+      const len = VISIBLE_PACKS[currentPackIndex].tracks.length;
       if (len === 0) return;
       const nextIdx = currentTrackIndex <= 0 ? len - 1 : currentTrackIndex - 1;
       playTrack(nextIdx);
     };
 
     nextBtn.onclick = () => {
-      const len = PACKS[currentPackIndex].tracks.length;
+      const len = VISIBLE_PACKS[currentPackIndex].tracks.length;
       if (len === 0) return;
       const nextIdx = (currentTrackIndex + 1) % len;
       playTrack(nextIdx);
@@ -1282,7 +1503,11 @@
     };
 
     document.getElementById("shareBtn").onclick = () => {
-      navigator.clipboard.writeText(window.location.href);
+      const pack = VISIBLE_PACKS[currentPackIndex];
+      const shareUrl = pack.private
+        ? `${window.location.origin}${window.location.pathname}?code=${encodeURIComponent(pack.code)}`
+        : window.location.href;
+      navigator.clipboard.writeText(shareUrl);
       const btn = document.getElementById("shareBtn");
       btn.textContent = "Link copiado!";
       setTimeout(() => (btn.textContent = "Copiar link"), 1500);
@@ -1296,12 +1521,18 @@
       }
     });
 
-    // Abre direto na faixa se o link vier com ?pack=...&track=...
+    // Verifica parâmetros da URL (?code=... / ?pack=... / ?track=...)
     const params = new URLSearchParams(window.location.search);
+    const paramCode = params.get("code");
     const paramPack = params.get("pack");
     const paramTrack = parseInt(params.get("track"), 10);
+
+    if (paramCode) {
+      unlockPrivatePack(paramCode);
+    }
+
     if (paramPack) {
-      const foundPack = PACKS.findIndex(p => p.id === paramPack);
+      const foundPack = VISIBLE_PACKS.findIndex(p => p.id === paramPack);
       if (foundPack !== -1) {
         currentPackIndex = foundPack;
       }
@@ -1311,11 +1542,11 @@
     renderPack();
     renderSponsors();
 
-    if (!isNaN(paramTrack) && paramTrack >= 1 && paramTrack <= PACKS[currentPackIndex].tracks.length) {
+    if (!isNaN(paramTrack) && paramTrack >= 1 && paramTrack <= VISIBLE_PACKS[currentPackIndex].tracks.length) {
       currentTrackIndex = paramTrack - 1;
-      const t = PACKS[currentPackIndex].tracks[currentTrackIndex];
+      const t = VISIBLE_PACKS[currentPackIndex].tracks[currentTrackIndex];
       npTitle.textContent = t.title;
-      npSub.textContent = `${PACKS[currentPackIndex].label} • ${t.bpm} • ${t.key}`;
+      npSub.textContent = `${VISIBLE_PACKS[currentPackIndex].label} • ${t.bpm} • ${t.key}`;
       renderPack();
     }
   </script>
